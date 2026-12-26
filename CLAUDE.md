@@ -4,7 +4,7 @@ Guidance for AI coding assistants working in this repo. The human-facing docs li
 
 ## Stack at a glance
 
-- Angular 21 (standalone, signals, zoneless, `@for`/`@if`) + SSR via `@angular/ssr` + `CommonEngine`.
+- Angular 22 (standalone, signals, zoneless, `@for`/`@if`) + SSR via `@angular/ssr` + `CommonEngine`.
 - Express 5 colocated in `src/server/main.ts` — same process handles SSR *and* `/api/*`.
 - Prisma 7 + SQLite via `@prisma/adapter-better-sqlite3`.
 - Auth: argon2id passwords, HS256 JWT (`jose`) in HttpOnly/SameSite=Strict cookie.

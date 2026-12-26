@@ -1,6 +1,6 @@
 # Pluma · Parkinson's Risk Intake
 
-A HIPAA-conscious Angular 21 intake application for environmental, occupational, and early-symptom data associated with Parkinson's disease. Records are encrypted at rest, owned by individual patients, and packaged as LLM-ready markdown prompts for downstream analysis alongside multi-omics data.
+A HIPAA-conscious Angular 22 intake application for environmental, occupational, and early-symptom data associated with Parkinson's disease. Records are encrypted at rest, owned by individual patients, and packaged as LLM-ready markdown prompts for downstream analysis alongside multi-omics data.
 
 This tool **does not** compute a risk score or produce a diagnosis. It collects structured responses, anonymizes them client-side, and hands a short lookup code back to the submitter.
 
@@ -9,7 +9,7 @@ This tool **does not** compute a risk score or produce a diagnosis. It collects 
 ## Architecture
 
 ```
-Browser ──────── Angular 21 (SSR) ──────── Express 5 ──────── SQLite (Prisma 7)
+Browser ──────── Angular 22 (SSR) ──────── Express 5 ──────── SQLite (Prisma 7)
                   │                          │
                   │ CSP nonce + SRI           │ AES-256-GCM at rest
                   │ provideClientHydration    │ argon2id passwords
@@ -19,7 +19,7 @@ Browser ──────── Angular 21 (SSR) ──────── Expre
                   │                          │ Audit log (§ 164.312(b))
 ```
 
-- **Angular 21** — standalone components, signals, zoneless change detection, `@for`/`@if` control flow, SSR via `@angular/ssr` + `CommonEngine`.
+- **Angular 22** — standalone components, signals, zoneless change detection, `@for`/`@if` control flow, SSR via `@angular/ssr` + `CommonEngine`.
 - **Express 5** — colocated in `src/server.ts`. Same process serves the Angular shell, all `/api/*` endpoints, and static assets.
 - **Prisma 7 + SQLite** — via `@prisma/adapter-better-sqlite3`. Eight models: `Submission`, `User`, `WebAuthnCredential`, `MfaRecoveryCode`, `EmailVerificationToken`, `PasswordResetToken`, `RecordAccessGrant`, `AuditLog`.
 - **Encryption** — AES-256-GCM (scrypt-derived key) on markdown, sections, ZIP, and TOTP secrets. Only ciphertext is stored; decryption happens at read time.
