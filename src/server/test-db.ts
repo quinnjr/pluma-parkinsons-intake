@@ -20,8 +20,8 @@ function applyMigrations(dbPath: string): void {
   try {
     const dirs = readdirSync(MIGRATIONS_DIR, { withFileTypes: true })
       .filter((d) => d.isDirectory())
-      .map((d) => d.name)
-      .sort();
+      .map((d) => d.name);
+    dirs.sort();
     for (const dir of dirs) {
       const sqlPath = path.join(MIGRATIONS_DIR, dir, 'migration.sql');
       const sql = readFileSync(sqlPath, 'utf8');

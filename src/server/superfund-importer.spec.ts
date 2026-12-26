@@ -197,7 +197,7 @@ describe('seedSuperfundIfEmpty', () => {
   afterAll(() => db.dispose());
 
   it('short-circuits when both tables are populated (no CSV read)', async () => {
-    const spy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const spy = vi.spyOn(console, 'log').mockImplementation(vi.fn());
     await seedSuperfundIfEmpty(db.prisma);
     expect(spy).toHaveBeenCalledWith('[superfund] tables populated, skipping auto-seed');
     spy.mockRestore();

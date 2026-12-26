@@ -50,7 +50,7 @@ describe('nearbySites (Prisma-backed)', () => {
       data: [
         {
           epaId: 'NEAR-1', name: 'Close Site', state: 'FL',
-          latitude: 25.78, longitude: -80.20, status: 'final',
+          latitude: 25.78, longitude: -80.2, status: 'final',
         },
         {
           epaId: 'NEAR-2', name: 'Medium Site', state: 'FL',

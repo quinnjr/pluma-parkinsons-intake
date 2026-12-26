@@ -11,7 +11,7 @@ const patient: AuthedUser = {
 };
 const researcher: AuthedUser = { ...patient, role: 'researcher', email: 'r@x' };
 
-function runGuard(routeData: Record<string, unknown> | undefined): Promise<unknown> {
+function runGuard(routeData?: Record<string, unknown>): Promise<unknown> {
   const route = { data: routeData } as unknown as ActivatedRouteSnapshot;
   const state = { url: '/x' } as unknown as RouterStateSnapshot;
   return TestBed.runInInjectionContext(
@@ -34,7 +34,7 @@ describe('authGuard', () => {
   afterEach(() => httpMock.verify());
 
   it('redirects unauthenticated callers to /admin/login', async () => {
-    const p = runGuard(undefined);
+    const p = runGuard();
     httpMock.expectOne('/api/auth/me').flush({}, { status: 401, statusText: 'x' });
     const result = await p;
     // createUrlTree returns a UrlTree; minimally verify it's not the boolean `true`
@@ -70,12 +70,12 @@ describe('authGuard', () => {
   it('allows through when the route has no role requirement', async () => {
     auth.setAuthenticatedUser(patient);
     auth.ready.set(true);
-    const result = await runGuard(undefined);
+    const result = await runGuard();
     expect(result).toBe(true);
   });
 
   it('triggers loadMe when not yet ready', async () => {
-    const p = runGuard(undefined);
+    const p = runGuard();
     httpMock.expectOne('/api/auth/me').flush({ ok: true, user: patient });
     await p;
     expect(auth.ready()).toBe(true);
