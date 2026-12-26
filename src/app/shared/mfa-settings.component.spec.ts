@@ -164,7 +164,7 @@ describe('MfaSettingsComponent', () => {
   });
 
   it('copyCodes writes and flips copied briefly', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
+    const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue();
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText }, configurable: true,
     });

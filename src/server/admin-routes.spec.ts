@@ -54,6 +54,46 @@ beforeEach(async () => {
 
 afterEach(() => db.dispose());
 
+async function makeSubmission(ownerId: string | null = null) {
+  return db.prisma.submission.create({
+    data: {
+      lookupCode: `lookup-${Math.random().toString(36).slice(2, 8)}`,
+      schemaVersion: '1.1.0',
+      markdownEnc: crypto.encrypt('# mock markdown'),
+      sectionsEnc: crypto.encrypt('[]'),
+      ownerId,
+    },
+  });
+}
+
+async function makeSubForPatient(ownerId: string) {
+  return db.prisma.submission.create({
+    data: {
+      lookupCode: `lookup-${Math.random().toString(36).slice(2, 8)}`,
+      schemaVersion: '1.1.0',
+      markdownEnc: crypto.encrypt('# mock'),
+      sectionsEnc: crypto.encrypt('[]'),
+      ownerId,
+    },
+  });
+}
+
+async function enableMfa(userId: string) {
+  const secret = generateMfaSecret();
+  await db.prisma.user.update({
+    where: { id: userId },
+    data: { mfaEnabled: true, mfaSecretEnc: crypto.encrypt(secret) },
+  });
+  return secret;
+}
+
+function totp(secret: string): string {
+  return new TOTP({
+    issuer: 'Pluma', label: 'x', algorithm: 'SHA1', digits: 6, period: 30,
+    secret: Secret.fromBase32(secret),
+  }).generate();
+}
+
 describe('POST /api/auth/signup', () => {
   it('creates a researcher account (unconfirmed), issues verification code, returns 201', async () => {
     const res = await request(app).post('/api/auth/signup').send({
@@ -471,18 +511,6 @@ describe('/api/superfund reference endpoints', () => {
 });
 
 describe('admin submissions', () => {
-  async function makeSubmission(ownerId: string | null = null) {
-    return db.prisma.submission.create({
-      data: {
-        lookupCode: `lookup-${Math.random().toString(36).slice(2, 8)}`,
-        schemaVersion: '1.1.0',
-        markdownEnc: crypto.encrypt('# mock markdown'),
-        sectionsEnc: crypto.encrypt('[]'),
-        ownerId,
-      },
-    });
-  }
-
   it('GET /api/admin/submissions is 403 for patients', async () => {
     const { cookie } = await loginAs(db.prisma, { email: 'p@example.com', role: 'patient' });
     const res = await request(app).get('/api/admin/submissions').set('Cookie', cookie);
@@ -539,7 +567,8 @@ describe('admin submissions', () => {
 describe('admin users', () => {
   it('GET /api/admin/users is root-only', async () => {
     const { cookie: rcookie } = await loginAs(db.prisma, { email: 'r@example.com', role: 'researcher' });
-    expect((await request(app).get('/api/admin/users').set('Cookie', rcookie)).status).toBe(403);
+    const forbidden = await request(app).get('/api/admin/users').set('Cookie', rcookie);
+    expect(forbidden.status).toBe(403);
 
     const { cookie } = await loginAs(db.prisma, { email: 'root@example.com', role: 'root' });
     const res = await request(app).get('/api/admin/users').set('Cookie', cookie);
@@ -604,18 +633,6 @@ describe('admin users', () => {
 });
 
 describe('patient submissions', () => {
-  async function makeSubForPatient(ownerId: string) {
-    return db.prisma.submission.create({
-      data: {
-        lookupCode: `lookup-${Math.random().toString(36).slice(2, 8)}`,
-        schemaVersion: '1.1.0',
-        markdownEnc: crypto.encrypt('# mock'),
-        sectionsEnc: crypto.encrypt('[]'),
-        ownerId,
-      },
-    });
-  }
-
   it('GET /api/patient/submissions lists only the patient\'s own', async () => {
     const { user, cookie } = await loginAs(db.prisma, { email: 'p@example.com', role: 'patient' });
     const mine = await makeSubForPatient(user.id);
@@ -855,22 +872,6 @@ describe('RBAC guards', () => {
 });
 
 describe('additional admin-routes error + edge paths', () => {
-  async function enableMfa(userId: string) {
-    const secret = generateMfaSecret();
-    await db.prisma.user.update({
-      where: { id: userId },
-      data: { mfaEnabled: true, mfaSecretEnc: crypto.encrypt(secret) },
-    });
-    return secret;
-  }
-
-  function totp(secret: string): string {
-    return new TOTP({
-      issuer: 'Pluma', label: 'x', algorithm: 'SHA1', digits: 6, period: 30,
-      secret: Secret.fromBase32(secret),
-    }).generate();
-  }
-
   it('login/mfa: recovery code consumed', async () => {
     const { hashRecoveryCode, normalizeRecoveryCode } = await import('./mfa-recovery.js');
     const user = await db.prisma.user.create({

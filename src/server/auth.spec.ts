@@ -18,6 +18,29 @@ import {
   type AuthPayload,
 } from './auth.js';
 
+function makeRes() {
+  const calls = { cookie: [] as unknown[], clearCookie: [] as unknown[] };
+  const res = {
+    cookie: (name: string, value: string, opts: unknown) => {
+      calls.cookie.push({ name, value, opts });
+    },
+    clearCookie: (name: string, opts: unknown) => {
+      calls.clearCookie.push({ name, opts });
+    },
+  } as unknown as Response;
+  return { res, calls };
+}
+
+function invoke(handler: (req: Request, res: Response, next: NextFunction) => void, auth: unknown) {
+  const req = { auth } as unknown as Request;
+  const status = vi.fn().mockReturnThis();
+  const json = vi.fn().mockReturnThis();
+  const res = { status, json } as unknown as Response;
+  const next = vi.fn();
+  handler(req, res, next);
+  return { status, json, next };
+}
+
 describe('isRole', () => {
   it('accepts the three canonical roles', () => {
     expect(isRole('root')).toBe(true);
@@ -25,12 +48,8 @@ describe('isRole', () => {
     expect(isRole('patient')).toBe(true);
   });
 
-  it('rejects anything else', () => {
-    expect(isRole('admin')).toBe(false);
-    expect(isRole(null)).toBe(false);
-    expect(isRole(undefined)).toBe(false);
-    expect(isRole(123)).toBe(false);
-    expect(isRole('')).toBe(false);
+  it.each(['admin', null, undefined, 123, ''])('rejects %j', (value) => {
+    expect(isRole(value)).toBe(false);
   });
 });
 
@@ -95,19 +114,6 @@ describe('MFA challenge', () => {
 });
 
 describe('cookie helpers', () => {
-  function makeRes() {
-    const calls = { cookie: [] as unknown[], clearCookie: [] as unknown[] };
-    const res = {
-      cookie: (name: string, value: string, opts: unknown) => {
-        calls.cookie.push({ name, value, opts });
-      },
-      clearCookie: (name: string, opts: unknown) => {
-        calls.clearCookie.push({ name, opts });
-      },
-    } as unknown as Response;
-    return { res, calls };
-  }
-
   it('setAuthCookie uses HttpOnly + SameSite=strict', () => {
     const { res, calls } = makeRes();
     setAuthCookie(res, 'tok');
@@ -142,16 +148,6 @@ describe('cookie helpers', () => {
 });
 
 describe('requireAuth / requireRole middleware', () => {
-  function invoke(handler: (req: Request, res: Response, next: NextFunction) => void, auth: unknown) {
-    const req = { auth } as unknown as Request;
-    const status = vi.fn().mockReturnThis();
-    const json = vi.fn().mockReturnThis();
-    const res = { status, json } as unknown as Response;
-    const next = vi.fn();
-    handler(req, res, next);
-    return { status, json, next };
-  }
-
   it('requireAuth lets confirmed users through', () => {
     const { next } = invoke(requireAuth, {
       sub: 'u', email: 'a@b.c', role: 'patient', confirmed: true,

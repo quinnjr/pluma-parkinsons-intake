@@ -49,7 +49,7 @@ describe('SubmissionReviewComponent', () => {
 
   it('copyMarkdown writes markdown and flips copied briefly', async () => {
     vi.useFakeTimers();
-    const writeText = vi.fn().mockResolvedValue(undefined);
+    const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue();
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText }, configurable: true,
     });
@@ -78,7 +78,7 @@ describe('SubmissionReviewComponent', () => {
   });
 
   it('printReport calls window.print when available', () => {
-    const spy = vi.spyOn(window, 'print').mockImplementation(() => {});
+    const spy = vi.spyOn(window, 'print').mockImplementation(vi.fn());
     cmp.printReport();
     expect(spy).toHaveBeenCalled();
     spy.mockRestore();

@@ -33,7 +33,7 @@ describe('ForgotPasswordComponent', () => {
     cmp.email.set('a@b.com');
     const p = cmp.onSubmit();
     httpMock.expectOne('/api/auth/request-reset').flush({}, { status: 500, statusText: 'x' });
-    await p.catch(() => {});
+    await Promise.allSettled([p]);
     expect(cmp.submitted()).toBe(true);
   });
 

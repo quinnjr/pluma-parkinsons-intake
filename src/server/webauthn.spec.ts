@@ -25,10 +25,8 @@ describe('rpConfig', () => {
 });
 
 describe('parseTransports', () => {
-  it('returns [] for null/undefined/empty', () => {
-    expect(parseTransports(null)).toEqual([]);
-    expect(parseTransports(undefined)).toEqual([]);
-    expect(parseTransports('')).toEqual([]);
+  it.each([null, undefined, ''])('returns [] for %j', (value) => {
+    expect(parseTransports(value)).toEqual([]);
   });
 
   it('splits comma-separated tokens and drops empties', () => {

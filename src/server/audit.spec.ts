@@ -110,7 +110,7 @@ describe('audit', () => {
     const prisma = {
       auditLog: { create: vi.fn(async () => { throw new Error('DB down'); }) },
     } as unknown as PrismaClient;
-    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const spy = vi.spyOn(console, 'error').mockImplementation(vi.fn());
     await expect(audit(prisma, { action: 'login' })).resolves.toBeUndefined();
     expect(spy).toHaveBeenCalled();
   });

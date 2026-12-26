@@ -8,6 +8,14 @@ import { adminRouter, makeLoadAuth } from './admin-routes.js';
 import { CryptoService } from './crypto.js';
 import type { PrismaClient } from '../prisma/client.js';
 
+const tail: express.ErrorRequestHandler = (err, _req, res, next) => {
+  if (res.headersSent) {
+    next(err);
+    return;
+  }
+  res.status(500).json({ ok: false, errors: [{ field: 'body', reason: 'internal error' }] });
+};
+
 export function makeTestApp(prisma: PrismaClient): { app: Express; crypto: CryptoService } {
   const app = express();
   app.set('trust proxy', 'loopback');
@@ -18,9 +26,6 @@ export function makeTestApp(prisma: PrismaClient): { app: Express; crypto: Crypt
   app.use('/api', (_req, res) => {
     res.status(404).json({ ok: false, errors: [{ field: 'body', reason: 'not found' }] });
   });
-  const tail: express.ErrorRequestHandler = (_err, _req, res, _next) => {
-    res.status(500).json({ ok: false, errors: [{ field: 'body', reason: 'internal error' }] });
-  };
   app.use(tail);
   return { app, crypto };
 }
