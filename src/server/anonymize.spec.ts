@@ -41,7 +41,7 @@ describe('checkPiiKeys', () => {
   it('flags each forbidden key present', () => {
     const errs = checkPiiKeys({ firstName: 'a', lastName: 'b', markdown: 'ok' });
     expect(errs).toHaveLength(2);
-    expect(errs.map((e) => e.field).sort()).toEqual(['firstName', 'lastName']);
+    expect(new Set(errs.map((e) => e.field))).toEqual(new Set(['firstName', 'lastName']));
   });
 
   it('flags every forbidden key in FORBIDDEN_PII_KEYS', () => {

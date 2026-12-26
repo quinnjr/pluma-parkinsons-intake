@@ -35,7 +35,7 @@ describe('SuperfundService', () => {
     });
 
     it('falls back to [] on failure and logs', async () => {
-      const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const spy = vi.spyOn(console, 'error').mockImplementation(vi.fn());
       const p = svc.loadStates();
       httpMock.expectOne('/api/superfund/states').flush({}, { status: 500, statusText: 'x' });
       await p;
@@ -75,7 +75,7 @@ describe('SuperfundService', () => {
     });
 
     it('sets the signal to [] on failure', async () => {
-      const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const spy = vi.spyOn(console, 'error').mockImplementation(vi.fn());
       const sig = svc.sites('TX');
       httpMock.expectOne('/api/superfund/sites?state=TX')
         .flush({}, { status: 500, statusText: 'x' });

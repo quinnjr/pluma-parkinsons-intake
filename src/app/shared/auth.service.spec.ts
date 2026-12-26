@@ -157,7 +157,7 @@ describe('AuthService', () => {
     auth.setAuthenticatedUser(user);
     const p = auth.logout();
     httpMock.expectOne('/api/auth/logout').flush({}, { status: 500, statusText: 'x' });
-    await p.catch(() => {});
+    await Promise.allSettled([p]);
     expect(auth.user()).toBeNull();
   });
 

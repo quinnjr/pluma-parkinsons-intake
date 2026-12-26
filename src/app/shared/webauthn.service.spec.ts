@@ -14,6 +14,10 @@ const user: AuthedUser = {
   id: 'u1', email: 'a@b.c', role: 'patient', confirmed: true, mfaEnabled: false,
 };
 
+async function yieldMicrotasks() {
+  for (let i = 0; i < 5; i++) await Promise.resolve();
+}
+
 describe('WebAuthnService', () => {
   let svc: WebAuthnService;
   let httpMock: HttpTestingController;
@@ -47,10 +51,6 @@ describe('WebAuthnService', () => {
     req.flush({ ok: true });
     await p;
   });
-
-  async function yieldMicrotasks() {
-    for (let i = 0; i < 5; i++) await Promise.resolve();
-  }
 
   it('registerBeginAndFinish invokes browser + posts attestation', async () => {
     const p = svc.registerBeginAndFinish('home');
